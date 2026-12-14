@@ -578,7 +578,7 @@ const EventHandler = {
 
     if (typeof originalHandler !== 'undefined') {
       // Simplest case: handler is passed, remove that listener ONLY.
-      if (!events || !events[typeEvent]) {
+      if (!events?.[typeEvent]) {
         return;
       }
 
@@ -627,8 +627,10 @@ const EventHandler = {
     }
 
     if (isNative) {
-      evt = document.createEvent('HTMLEvents');
-      evt.initEvent(typeEvent, bubbles, true);
+      evt = new Event(typeEvent, {
+        bubbles,
+        cancelable: true
+      });
     } else {
       evt = new CustomEvent(event, {
         bubbles,
@@ -678,7 +680,7 @@ const EventHandler = {
  * ------------------------------------------------------------------------
  */
 const elementMap = new Map();
-var Data = {
+const Data = {
   set(element, key, instance) {
     if (!elementMap.has(element)) {
       elementMap.set(element, new Map());
@@ -1190,7 +1192,7 @@ class Carousel extends BaseComponent {
       this._interval = null;
     }
 
-    if (this._config && this._config.interval && !this._isPaused) {
+    if (this._config?.interval && !this._isPaused) {
       this._updateInterval();
 
       this._interval = setInterval((document.visibilityState ? this.nextWhenVisible : this.next).bind(this), this._config.interval);
@@ -1334,7 +1336,7 @@ class Carousel extends BaseComponent {
   }
 
   _getItemIndex(element) {
-    this._items = element && element.parentNode ? SelectorEngine.find(SELECTOR_ITEM, element.parentNode) : [];
+    this._items = element?.parentNode ? SelectorEngine.find(SELECTOR_ITEM, element.parentNode) : [];
     return this._items.indexOf(element);
   }
 
@@ -1363,10 +1365,10 @@ class Carousel extends BaseComponent {
       activeIndicator.removeAttribute('aria-current');
       const indicators = SelectorEngine.find(SELECTOR_INDICATOR, this._indicatorsElement);
 
-      for (let i = 0; i < indicators.length; i++) {
-        if (Number.parseInt(indicators[i].getAttribute('data-bs-slide-to'), 10) === this._getItemIndex(element)) {
-          indicators[i].classList.add(CLASS_NAME_ACTIVE$2);
-          indicators[i].setAttribute('aria-current', 'true');
+      for (const indicator of indicators) {
+        if (Number.parseInt(indicator.getAttribute('data-bs-slide-to'), 10) === this._getItemIndex(element)) {
+          indicator.classList.add(CLASS_NAME_ACTIVE$2);
+          indicator.setAttribute('aria-current', 'true');
           break;
         }
       }
@@ -1408,7 +1410,7 @@ class Carousel extends BaseComponent {
 
     const eventDirectionName = this._orderToDirection(order);
 
-    if (nextElement && nextElement.classList.contains(CLASS_NAME_ACTIVE$2)) {
+    if (nextElement?.classList.contains(CLASS_NAME_ACTIVE$2)) {
       this._isSliding = false;
       return;
     }
@@ -1536,7 +1538,7 @@ class Carousel extends BaseComponent {
   static dataApiClickHandler(event) {
     const target = getElementFromSelector(this);
 
-    if (!target || !target.classList.contains(CLASS_NAME_CAROUSEL)) {
+    if (!target?.classList.contains(CLASS_NAME_CAROUSEL)) {
       return;
     }
 
@@ -1703,7 +1705,7 @@ class Collapse extends BaseComponent {
       const tempActiveData = actives.find(elem => container !== elem);
       activesData = tempActiveData ? Collapse.getInstance(tempActiveData) : null;
 
-      if (activesData && activesData._isTransitioning) {
+      if (activesData?._isTransitioning) {
         return;
       }
     }
@@ -2007,6 +2009,18 @@ const DefaultType$7 = {
  * ------------------------------------------------------------------------
  */
 
+const resolveOffset = (offset, element) => {
+  if (typeof offset === 'string') {
+    return offset.split(',').map(val => Number.parseInt(val, 10));
+  }
+
+  if (typeof offset === 'function') {
+    return popperData => offset(popperData, element);
+  }
+
+  return offset;
+};
+
 class Dropdown extends BaseComponent {
   constructor(element, config) {
     super(element);
@@ -2217,19 +2231,7 @@ class Dropdown extends BaseComponent {
   }
 
   _getOffset() {
-    const {
-      offset
-    } = this._config;
-
-    if (typeof offset === 'string') {
-      return offset.split(',').map(val => Number.parseInt(val, 10));
-    }
-
-    if (typeof offset === 'function') {
-      return popperData => offset(popperData, this._element);
-    }
-
-    return offset;
+    return resolveOffset(this._config.offset, this._element);
   }
 
   _getPopperConfig() {
@@ -2302,40 +2304,44 @@ class Dropdown extends BaseComponent {
     const toggles = SelectorEngine.find(SELECTOR_DATA_TOGGLE$3);
 
     for (let i = 0, len = toggles.length; i < len; i++) {
-      const context = Dropdown.getInstance(toggles[i]);
-
-      if (!context || context._config.autoClose === false) {
-        continue;
-      }
-
-      if (!context._element.classList.contains(CLASS_NAME_SHOW$7)) {
-        continue;
-      }
-
-      const relatedTarget = {
-        relatedTarget: context._element
-      };
-
-      if (event) {
-        const composedPath = event.composedPath();
-        const isMenuTarget = composedPath.includes(context._menu);
-
-        if (composedPath.includes(context._element) || context._config.autoClose === 'inside' && !isMenuTarget || context._config.autoClose === 'outside' && isMenuTarget) {
-          continue;
-        } // Tab navigation through the dropdown menu or events from contained inputs shouldn't close the menu
-
-
-        if (context._menu.contains(event.target) && (event.type === 'keyup' && event.key === TAB_KEY || /input|select|option|textarea|form/i.test(event.target.tagName))) {
-          continue;
-        }
-
-        if (event.type === 'click') {
-          relatedTarget.clickEvent = event;
-        }
-      }
-
-      context._completeHide(relatedTarget);
+      Dropdown._hideToggleIfNeeded(toggles[i], event);
     }
+  }
+
+  static _hideToggleIfNeeded(toggle, event) {
+    const context = Dropdown.getInstance(toggle);
+
+    if (!context || context._config.autoClose === false) {
+      return;
+    }
+
+    if (!context._element.classList.contains(CLASS_NAME_SHOW$7)) {
+      return;
+    }
+
+    const relatedTarget = {
+      relatedTarget: context._element
+    };
+
+    if (event) {
+      const composedPath = event.composedPath();
+      const isMenuTarget = composedPath.includes(context._menu);
+
+      if (composedPath.includes(context._element) || context._config.autoClose === 'inside' && !isMenuTarget || context._config.autoClose === 'outside' && isMenuTarget) {
+        return;
+      } // Tab navigation through the dropdown menu or events from contained inputs shouldn't close the menu
+
+
+      if (context._menu.contains(event.target) && (event.type === 'keyup' && event.key === TAB_KEY || /input|select|option|textarea|form/i.test(event.target.tagName))) {
+        return;
+      }
+
+      if (event.type === 'click') {
+        relatedTarget.clickEvent = event;
+      }
+    }
+
+    context._completeHide(relatedTarget);
   }
 
   static getParentFromElement(element) {
@@ -3864,19 +3870,7 @@ class Tooltip extends BaseComponent {
   }
 
   _getOffset() {
-    const {
-      offset
-    } = this._config;
-
-    if (typeof offset === 'string') {
-      return offset.split(',').map(val => Number.parseInt(val, 10));
-    }
-
-    if (typeof offset === 'function') {
-      return popperData => offset(popperData, this._element);
-    }
-
-    return offset;
+    return resolveOffset(this._config.offset, this._element);
   }
 
   _getPopperConfig(attachment) {
@@ -3990,7 +3984,7 @@ class Tooltip extends BaseComponent {
     clearTimeout(context._timeout);
     context._hoverState = HOVER_STATE_SHOW;
 
-    if (!context._config.delay || !context._config.delay.show) {
+    if (!context._config.delay?.show) {
       context.show();
       return;
     }
@@ -4016,7 +4010,7 @@ class Tooltip extends BaseComponent {
     clearTimeout(context._timeout);
     context._hoverState = HOVER_STATE_OUT;
 
-    if (!context._config.delay || !context._config.delay.hide) {
+    if (!context._config.delay?.hide) {
       context.hide();
       return;
     }
@@ -4608,7 +4602,7 @@ class Tab extends BaseComponent {
       relatedTarget: previous
     });
 
-    if (showEvent.defaultPrevented || hideEvent !== null && hideEvent.defaultPrevented) {
+    if (showEvent.defaultPrevented || hideEvent?.defaultPrevented) {
       return;
     }
 
@@ -4634,7 +4628,7 @@ class Tab extends BaseComponent {
   _activate(element, container, callback) {
     const activeElements = container && (container.nodeName === 'UL' || container.nodeName === 'OL') ? SelectorEngine.find(SELECTOR_ACTIVE_UL, container) : SelectorEngine.children(container, SELECTOR_ACTIVE);
     const active = activeElements[0];
-    const isTransitioning = callback && active && active.classList.contains(CLASS_NAME_FADE$1);
+    const isTransitioning = callback && active?.classList.contains(CLASS_NAME_FADE$1);
 
     const complete = () => this._transitionComplete(element, active, callback);
 
@@ -4679,7 +4673,7 @@ class Tab extends BaseComponent {
       parent = parent.parentNode;
     }
 
-    if (parent && parent.classList.contains(CLASS_NAME_DROPDOWN_MENU)) {
+    if (parent?.classList.contains(CLASS_NAME_DROPDOWN_MENU)) {
       const dropdownElement = element.closest(SELECTOR_DROPDOWN);
 
       if (dropdownElement) {
@@ -4964,4 +4958,3 @@ class Toast extends BaseComponent {
 defineJQueryPlugin(Toast);
 
 export { Alert, Button, Carousel, Collapse, Dropdown, Modal, Offcanvas, Popover, ScrollSpy, Tab, Toast, Tooltip };
-//# sourceMappingURL=bootstrap.esm.js.map
