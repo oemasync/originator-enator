@@ -4,6 +4,7 @@
   "description": "A minimal electron application.",
   "main": "main.js",
   "scripts": {
+    "test": "node --test test/gitroll-fixes.test.mjs",
     "server": "node server.js",
     "client": "electron .",
     "start": "electron .",
