@@ -5,10 +5,10 @@ const path = require('path');
 
 require('electron-reload')(__dirname, {
       electron: path.join(__dirname, 'node_modules', '.bin', 'electron'),
-      ignored: /db|[\/\\]\./, argv: [] })
+      ignored: /db|[/\\]\./, argv: [] })
 
-global.window;
-global.pause;
+global.window = undefined;
+global.pause = false;
 
 const createWindow = () => {
   const mainWindow = new BrowserWindow({
