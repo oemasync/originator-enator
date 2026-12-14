@@ -7,73 +7,73 @@ ipc.on('SHELL_END', () => {
 });
 
 ipc.on('BIOSVERSION_RESPONSE', (evt, data) => {
-    var el = document.getElementById('BIOSVersion')
+    const el = document.getElementById('BIOSVersion')
     el.innerHTML = "Bios Version: " + data
 });
 
 ipc.on('MEMORYSPEED_RESPONSE', (evt, data) => {
-    var el = document.getElementById('MemorySpeed')
+    const el = document.getElementById('MemorySpeed')
     el.innerHTML = "Memory Speed: " + data
 });
 
 ipc.on('MEMORYSIZE_RESPONSE', (evt, data) => {
-    var el = document.getElementById('MemorySize')
+    const el = document.getElementById('MemorySize')
     el.innerHTML = "Memory Size: " + nearestPower(data, 2) + ".0 GB"
 });
 
 ipc.on('GPUNAME_RESPONSE', (evt, data) => {
-    var el = document.getElementById('GPUName')
+    const el = document.getElementById('GPUName')
     el.innerHTML = "GPU: " + data
 });
 
 ipc.on('OSNAME_RESPONSE', (evt, data) => {
-    var el = document.getElementById('OSName')
+    const el = document.getElementById('OSName')
     el.innerHTML = "OS: " + data
 });
 
 ipc.on('CPUNAME_RESPONSE', (evt, data) => {
-    var el = document.getElementById('CPUName')
+    const el = document.getElementById('CPUName')
     el.innerHTML = "CPU: " + data
 });
 
 ipc.on('MBNAME_RESPONSE', (evt, data) => {
-    var el = document.getElementById('MBName')
+    const el = document.getElementById('MBName')
     el.innerHTML = "MB: " + data
 });
 
 ipc.on('MBSERIAL_RESPONSE', (evt, data) => {
-    var el = document.getElementById('MBSerial')
+    const el = document.getElementById('MBSerial')
     el.innerHTML = "Serial: " + data
 });
 
 ipc.on('MBREVISION_RESPONSE', (evt, data) => {
-    var el = document.getElementById('MBRevision')
+    const el = document.getElementById('MBRevision')
     el.innerHTML = "Revision: " + data
 });
 
 ipc.on('CHECK_RESPONSE', (evt, data) => {
-    var el = document.getElementById("check-" + data)
+    const el = document.getElementById("check-" + data)
     el.style.display = 'inline'
     ipc.send('PROGRESS_UPDATE', data)
 });
 
 ipc.on('CHECK_RESPONSE2', (evt, data) => {
-    var el = document.getElementById("check-" + data)
+    const el = document.getElementById("check-" + data)
     el.style.display = 'inline'
 });
 
 ipc.on('CHECK_RESET', (evt, data) => {
-    var el = document.getElementById("check-" + data)
+    const el = document.getElementById("check-" + data)
     if (el.style.display === 'inline') {
         el.style.display = 'none'
     }
 });
 
 ipc.on('STEPLIST_RESPONSE', (evt, data) => {
-    for (var i = 0; i < data.length; i++) {
-        var ul = document.getElementById('stage-' + data[i].Stage + '-list')
-        var li = document.createElement('li');
-        var current = parseInt(i) + 1
+    for (let i = 0; i < data.length; i++) {
+        const ul = document.getElementById('stage-' + data[i].Stage + '-list')
+        const li = document.createElement('li');
+        const current = parseInt(i) + 1
         li.innerHTML = `
         <input type="checkbox" id="box-`+ current + `" class="stage-` + data[i].Stage + `" onchange="toggleStep(` + current + `)"/>
         <button class="button" id="button-`+ current + `" onClick="start('` + data[i].Function + `', ` + current + `)">` + data[i].Name + `</button>
@@ -87,7 +87,7 @@ ipc.on('STEPLIST_RESPONSE', (evt, data) => {
 });
 
 ipc.on('CLEARQUEUE_REQUEST', () => {
-    stepList = []
+    stepList.length = 0
     console.log('Queue has been cleared.')
 })
 

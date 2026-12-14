@@ -51,19 +51,19 @@ function stageCheck(a) {
   let stage = document.getElementById(a);
   let stageId = a.split('-')[1];
   let step = document.getElementsByClassName("stage-" + stageId);
-  for (let i = 0; i < step.length; i++) {
-    let id = step[i].id.split('-');
+  for (const item of step) {
+    let id = item.id.split('-');
     let num = parseInt(id[id.length - 1]);
     if (stage.checked === false) {
       stepList.splice(stepList.indexOf(num, stepList.length - 1), 1);
       let uniqueChars = [...new Set(stepList)];
       stepList = uniqueChars;
-      step[i].checked = false;
+      item.checked = false;
     } else {
       stepList.push(num);
       let uniqueChars = [...new Set(stepList)];
       stepList = uniqueChars;
-      step[i].checked = true;
+      item.checked = true;
     }
   }
   console.log(stepList);

@@ -15,108 +15,108 @@ const {
     getItemsToPin
 } = require('./get')
 
-var PCProfile = process.env['USERPROFILE']
-var PCRoot = PCProfile.split('\\')[0]
-var PCDesktop = process.env['USERPROFILE'] + '\\Desktop\\'
-var PCPublic = PCRoot + '\\Users\\Public\\'
-var PublicDesktop = PCPublic + 'Desktop\\'
-var USBRoot = process.cwd().split('\\')[0]
-var scriptsHome = USBRoot + '\\scripts\\';
+const PCProfile = process.env['USERPROFILE']
+const PCRoot = PCProfile.split('\\')[0]
+const PCDesktop = process.env['USERPROFILE'] + '\\Desktop\\'
+const PCPublic = PCRoot + '\\Users\\Public\\'
+const PublicDesktop = PCPublic + 'Desktop\\'
+const USBRoot = process.cwd().split('\\')[0]
+const scriptsHome = USBRoot + '\\scripts\\';
 
 function disableOneDrive() {
-    var file = scriptsHome + 'DISABLE_ONEDRIVE.ps1'
+    const file = scriptsHome + 'DISABLE_ONEDRIVE.ps1'
     core.pShellExec(file)
 }
 
 function installSoftware() {
-    var file = scriptsHome + 'INSTALL_SOFTWARE.ps1'
+    const file = scriptsHome + 'INSTALL_SOFTWARE.ps1'
     core.pShellExec(file)
 }
 
 function unpinBloat() {
-    var file = scriptsHome + 'UNPIN_BLOAT.ps1'
+    const file = scriptsHome + 'UNPIN_BLOAT.ps1'
     core.pShellExec(file)
 }
 
 function setLSImg() {
-    var file = scriptsHome + 'SET_LOCK_SCREEN.ps1'
+    const file = scriptsHome + 'SET_LOCK_SCREEN.ps1'
     core.pShellExec(file)
 }
 
 function runSysprep() {
-    var file = scriptsHome + 'sysprep.cmd'
+    const file = scriptsHome + 'sysprep.cmd'
     core.cmdShellExec(file)
 }
 
 function runAfterSysprep() {
-    var file = scriptsHome + 'RunAfterSysprep.cmd'
+    const file = scriptsHome + 'RunAfterSysprep.cmd'
     core.cmdShellExec(file)
 }
 
 function runCleanUp() {
-    var file = scriptsHome + 'CleanUp.cmd'
+    const file = scriptsHome + 'CleanUp.cmd'
     core.cmdShellExec(file)
 }
 
 function runClearLogs() {
-    var file = scriptsHome + 'clearlogs.cmd'
+    const file = scriptsHome + 'clearlogs.cmd'
     core.cmdShellExec(file)
 }
 
 function initializeDrives() {
-    var file = scriptsHome + 'INITIALIZE_DRIVES.ps1'
+    const file = scriptsHome + 'INITIALIZE_DRIVES.ps1'
     core.pShellExec(file)
 }
 
 function beforeCleanUp() {
-    var file = scriptsHome + 'BEFORE_CLEANUP.ps1'
+    const file = scriptsHome + 'BEFORE_CLEANUP.ps1'
     core.pShellExec(file)
 }
 
 function setEdgeHome() {
-    var file = scriptsHome + 'SET_EDGE_TO_ORIGIN.ps1'
+    const file = scriptsHome + 'SET_EDGE_TO_ORIGIN.ps1'
     core.pShellExec(file)
 }
 
 function installEdge() {
-    var file = scriptsHome + 'INSTALL_EDGE.ps1'
+    const file = scriptsHome + 'INSTALL_EDGE.ps1'
     core.pShellExec(file)
 }
 
 function eraseRemnants() {
-    var file = scriptsHome + 'eraseRemnants.cmd'
+    const file = scriptsHome + 'eraseRemnants.cmd'
     core.cmdShellExec(file)
 }
 
 function activateWindows() {
-    var file = scriptsHome + '\\ORIGINator2.0\\OA3\\Assemble.ps1'
+    const file = scriptsHome + '\\ORIGINator2.0\\OA3\\Assemble.ps1'
     core.pShellExec(file)
 }
 
 function runBenchmarks() {
-    var file = PCRoot + '\\ORIGINator2.0\\Benchmarks\\Run.ps1'
+    const file = PCRoot + '\\ORIGINator2.0\\Benchmarks\\Run.ps1'
     core.pShellExec(file)
 }
 
 function saveScores() {
-    var file = scriptsHome + '\\ORIGINator2.0\\Bin\\Source\\SaveScores.ps1'
+    const file = scriptsHome + '\\ORIGINator2.0\\Bin\\Source\\SaveScores.ps1'
     core.pShellExec(file)
 }
 
 function runNetwork() {
-    var file = scriptsHome + 'Network.cmd'
+    const file = scriptsHome + 'Network.cmd'
     core.cmdShellExec(file)
 }
 
 function checkDrivers() {
-    var file = scriptsHome + 'checkDrivers.cmd'
+    const file = scriptsHome + 'checkDrivers.cmd'
     core.cmdShellExec(file)
 }
 
 function formatRecoveryDrive() {
-    var corsair = getRecoveryDrive()
+    const corsair = getRecoveryDrive()
     if (corsair) {
-        var file = scriptsHome + 'formatDrive.cmd ' + corsair
+        const file = scriptsHome + 'formatDrive.cmd ' + corsair
         core.cmdShellExec(file)
     } else {
         window.webContents.send('ALERT_REQUEST', 'No drive labeled "CORSAIR" found.');
@@ -124,7 +124,7 @@ function formatRecoveryDrive() {
 }
 
 function createRecoveryDrive() {
-    var corsair = getRecoveryDrive()
+    const corsair = getRecoveryDrive()
     if (corsair) {
         core.cmdShellExec('ROBOCOPY ' + scriptsHome + '\\Originator2.0\\Software\\USBRecovery\\Image\\ /E /Z /MT ' + corsair)
         execSync('label ' + corsair + 'USB Recover')
@@ -134,11 +134,11 @@ function createRecoveryDrive() {
 }
 
 function pinPrograms() {
-    var filename = 'PINTOTASKBAR.ps1'
-    var toPin = getItemsToPin()
+    const filename = 'PINTOTASKBAR.ps1'
+    const toPin = getItemsToPin()
     if (toPin && toPin.length > 0) {
         toPin.forEach((item) => {
-            var file = scriptsHome + filename + '"' + PublicDesktop + item + '" PIN'
+            const file = scriptsHome + filename + '"' + PublicDesktop + item + '" PIN'
             core.pShellExec(file)
         })
     } else {
@@ -152,12 +152,12 @@ function resetUI() {
 }
 
 function runHello() {
-    var file = scriptsHome + 'HELLO_WORLD.ps1'
+    const file = scriptsHome + 'HELLO_WORLD.ps1'
     core.pShellExec(file)
 }
 
 function abort() {
-    var processes = ["powershell.exe", "cmd.exe"]
+    const processes = ["powershell.exe", "cmd.exe"]
     processes.forEach(process => {
         try {
             window.webContents.send('CLEARQUEUE_REQUEST');
@@ -170,10 +170,10 @@ function abort() {
 }
 
 function progressUpdate(data) {
-    var mb = getSerialNumber()
-    var json = fs.readFileSync(scriptsHome + '\\bearings.json')
-    var bearings = JSON.parse(json);
-    var isFound = core.findBySerial(bearings, mb)
+    const mb = getSerialNumber()
+    const json = fs.readFileSync(scriptsHome + '\\bearings.json')
+    const bearings = JSON.parse(json);
+    const isFound = core.findBySerial(bearings, mb)
     console.log(isFound)
     if (isFound.length <= 0) {
         bearings.push({
@@ -192,9 +192,9 @@ function progressUpdate(data) {
 }
 
 function progressRequest() {
-    var mb = getSerialNumber()
-    var json = fs.readFileSync(scriptsHome + '\\bearings.json')
-    var bearings = JSON.parse(json);
+    const mb = getSerialNumber()
+    const json = fs.readFileSync(scriptsHome + '\\bearings.json')
+    const bearings = JSON.parse(json);
     bearings.forEach((bearing) => {
         if (bearing.Serial === mb) {
             for (const key in bearing) {
@@ -207,18 +207,18 @@ function progressRequest() {
 }
 
 function progressReset() {
-    var json = fs.readFileSync(scriptsHome + '\\steps.json')
-    var steps = JSON.parse(json);
+    const json = fs.readFileSync(scriptsHome + '\\steps.json')
+    const steps = JSON.parse(json);
     for (const step in steps) {
         window.webContents.send('CHECK_RESET', step);
     }
 }
 
 function resetPC() {
-    var serial = getSerialNumber()
-    var json = fs.readFileSync(scriptsHome + '\\bearings.json')
-    var bearings = JSON.parse(json);
-    var filtered = bearings.filter(bearing => !(Object.values(bearing).indexOf(serial) > -1))
+    const serial = getSerialNumber()
+    const json = fs.readFileSync(scriptsHome + '\\bearings.json')
+    const bearings = JSON.parse(json);
+    const filtered = bearings.filter(bearing => Object.values(bearing).indexOf(serial) === -1)
     fs.writeFileSync(scriptsHome + '\\bearings.json', JSON.stringify(filtered))
     progressReset()
 }

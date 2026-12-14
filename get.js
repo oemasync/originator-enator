@@ -142,7 +142,7 @@ function getSO() {
         content = fs.readFileSync(WindowsDir + 'Import-Workorder.txt', 'utf16le');
     }
 
-    catch (err) {
+    catch {
         window.webContents.send('ALERT_REQUEST', 'No SO found.');
     }
 
@@ -190,7 +190,6 @@ function getItemsToPin() {
 
 function getCurrentStage() {
     let data = JSON.parse(fs.readFileSync(ScriptsHome + '\\steps.json'));
-    let stages; //find unique stages and add to array
     console.log(data);
     //return bearings.filter(element => element.Serial === serial)
 }
